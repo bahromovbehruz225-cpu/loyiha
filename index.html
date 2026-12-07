@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CURRENCY PRO — Professional Valyuta Konvertori</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <a href="#converter" class="brand">
+          <span class="brand-icon" aria-hidden="true">🌐</span>
+          <span class="brand-text">CURRENCY PRO</span>
+        </a>
+
+        <nav class="nav" aria-label="Asosiy navigatsiya">
+          <a href="#converter">Konvertor</a>
+          <a href="#rates">Jonli kurslar</a>
+          <a href="#history">Tarix</a>
+        </nav>
+
+        <div class="topbar-actions">
+          <button type="button" id="refresh-btn" class="btn btn-primary">
+            <span id="refresh-icon" class="icon-spin-target">↻</span>
+            <span>Kursni yangilash</span>
+          </button>
+          <button
+            type="button"
+            id="theme-toggle"
+            class="btn-icon"
+            aria-label="Mavzuni almashtirish"
+            title="Yorug‘ / Tungi rejim"
+          >
+            🌙
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container main-content">
+      <section id="converter" class="section-stack">
+        <div class="hero">
+          <h1>Professional valyuta konvertori</h1>
+          <p class="hero-subtitle">
+            159 ta jahon valyutasi bo‘yicha real vaqtda yangilanib turadigan aniq kurslar va tezkor hisob-kitob.
+          </p>
+          <p id="hero-meta" class="hero-meta hidden"></p>
+        </div>
+
+        <div class="card converter-card">
+          <div id="api-error" class="error-banner hidden" role="alert">
+            <div class="error-text-wrap">
+              <strong>Kurslarni yuklashda xatolik</strong>
+              <p id="api-error-msg"></p>
+            </div>
+            <button type="button" id="retry-btn" class="btn btn-danger">
+              Qayta urinish
+            </button>
+          </div>
+
+          <div class="presets-row">
+            <span class="muted-label">Tezkor miqdorlar</span>
+            <div id="presets-group" class="presets-group">
+              <button type="button" class="preset-btn active" data-amount="100">100</button>
+              <button type="button" class="preset-btn" data-amount="500">500</button>
+              <button type="button" class="preset-btn" data-amount="1000">1,000</button>
+              <button type="button" class="preset-btn" data-amount="10000">10,000</button>
+              <button type="button" class="preset-btn" data-amount="100000">100,000</button>
+            </div>
+          </div>
+
+          <div class="converter-grid">
+            <div class="currency-box">
+              <div class="box-header">
+                <label for="amount-input">Miqdor (Dan)</label>
+                <span id="from-country" class="country-label"></span>
+              </div>
+              <div class="box-main">
+                <input
+                  id="amount-input"
+                  type="text"
+                  inputmode="decimal"
+                  value="100"
+                  placeholder="0"
+                  autocomplete="off"
+                />
+                <button type="button" id="from-picker-btn" class="currency-trigger">
+                  <span id="from-flag" class="flag-box"></span>
+                  <span id="from-code" class="code-text">USD</span>
+                  <span class="chevron">▾</span>
+                </button>
+              </div>
+              <div id="from-name" class="currency-name"></div>
+            </div>
+
+            <div class="swap-wrap">
+              <button
+                type="button"
+                id="swap-btn"
+                class="swap-btn"
+                title="Valyutalarni almashtirish"
+                aria-label="Valyutalarni almashtirish"
+              >
+                ⇄
+              </button>
+            </div>
+
+            <div class="currency-box">
+              <div class="box-header">
+                <span>Natija (Ga)</span>
+                <span id="to-country" class="country-label"></span>
+              </div>
+              <div class="box-main">
+                <div id="result-display" class="result-value">—</div>
+                <button type="button" id="to-picker-btn" class="currency-trigger">
+                  <span id="to-flag" class="flag-box"></span>
+                  <span id="to-code" class="code-text">UZS</span>
+                  <span class="chevron">▾</span>
+                </button>
+              </div>
+              <div id="to-name" class="currency-name"></div>
+            </div>
+          </div>
+
+          <div class="converter-footer">
+            <div class="rate-info">
+              <div id="unit-rate-row" class="rate-line">Jonli kurs yuklanmoqda...</div>
+              <div id="updated-row" class="updated-line"></div>
+            </div>
+            <div class="converter-actions">
+              <button type="button" id="copy-btn" class="btn btn-outline">
+                Natijani nusxalash
+              </button>
+              <button type="button" id="save-history-btn" class="btn btn-dark">
+                Tarixga saqlash
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="popular-pairs">
+          <span class="muted-label">Ommabop juftliklar:</span>
+          <div id="popular-pairs-list" class="pairs-list"></div>
+        </div>
+      </section>
+
+      <section id="rates" class="card">
+        <div class="section-header">
+          <div>
+            <h2>Jonli valyuta kurslari</h2>
+            <p id="table-subtitle" class="section-subtitle"></p>
+          </div>
+          <div class="search-wrap">
+            <span class="search-icon" aria-hidden="true">🔍</span>
+            <input
+              type="text"
+              id="table-search"
+              placeholder="Jadvaldan qidirish..."
+              autocomplete="off"
+            />
+            <button
+              type="button"
+              id="table-search-clear"
+              class="clear-input hidden"
+              aria-label="Qidiruvni tozalash"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+
+        <div id="region-tabs" class="tabs-row"></div>
+
+        <div class="table-wrapper">
+          <table class="rates-table">
+            <thead>
+              <tr>
+                <th class="col-fav">★</th>
+                <th>Valyuta</th>
+                <th>Davlat</th>
+                <th id="th-unit" class="text-right">1 USD kursi</th>
+                <th id="th-total" class="text-right">100 USD</th>
+                <th class="text-right">Tanlash</th>
+              </tr>
+            </thead>
+            <tbody id="rates-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="history" class="card">
+        <div class="section-header">
+          <div>
+            <h2>Saqlangan hisob-kitoblar tarixi</h2>
+            <p class="section-subtitle">
+              Oxirgi saqlangan konvertatsiyalarni bir bosishda qayta yuklang.
+            </p>
+          </div>
+          <button type="button" id="clear-history-btn" class="btn btn-outline hidden">
+            Tarixni tozalash
+          </button>
+        </div>
+        <div id="history-container"></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer-inner">
+        <strong>CURRENCY PRO · 159 ta jahon valyutasi</strong>
+        <span>Kurslar jonli API orqali yangilanadi va axborot maqsadida taqdim etiladi.</span>
+      </div>
+    </footer>
+
+    <div id="picker-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-panel">
+        <div class="modal-header">
+          <div>
+            <h3 id="modal-title">Valyutani tanlang</h3>
+            <p class="modal-subtitle">159 ta jahon valyutasi ichidan tanlang</p>
+          </div>
+          <button type="button" id="modal-close" class="btn-icon" aria-label="Yopish">✕</button>
+        </div>
+
+        <div class="modal-controls">
+          <div class="search-wrap full-width">
+            <span class="search-icon" aria-hidden="true">🔍</span>
+            <input
+              type="text"
+              id="modal-search"
+              placeholder="Kod (USD, UZS), nomi yoki davlatni qidiring..."
+              autocomplete="off"
+            />
+            <button
+              type="button"
+              id="modal-search-clear"
+              class="clear-input hidden"
+              aria-label="Qidiruvni tozalash"
+            >
+              ✕
+            </button>
+          </div>
+
+          <div class="segmented-tabs">
+            <button type="button" class="seg-tab active" data-tab="all">Barchasi (159)</button>
+            <button type="button" class="seg-tab" data-tab="popular">Ommabop</button>
+            <button type="button" class="seg-tab" data-tab="favorites" id="modal-fav-tab">
+              Sevimlilar (0)
+            </button>
+          </div>
+        </div>
+
+        <div id="modal-list" class="modal-list"></div>
+      </div>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
